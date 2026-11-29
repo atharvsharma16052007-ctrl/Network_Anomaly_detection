@@ -10,8 +10,12 @@ let stagedRawData = [];
 
 // DOM Elements
 const ingestDropzone = document.getElementById('ingestDropzone');
+const ingestDropzoneContainer = document.getElementById('ingestDropzoneContainer');
 const ingestFileInput = document.getElementById('ingestFileInput');
 const btnBrowseFile = document.getElementById('btnBrowseFile');
+const uploaderBar = document.getElementById('uploaderBar');
+const btnSamplePacket = document.getElementById('btnSamplePacket');
+const btnSampleFlow = document.getElementById('btnSampleFlow');
 
 const stagedFileCard = document.getElementById('stagedFileCard');
 const stagedFileMeta = document.getElementById('stagedFileMeta');
@@ -48,7 +52,7 @@ const pipelineMeta = document.getElementById('pipelineMeta');
 const pipelineBanner = document.getElementById('pipelineBanner');
 const kpiContainer = document.getElementById('kpiContainer');
 
-const tabButtons = document.querySelectorAll('.tab-button');
+const tabButtons = document.querySelectorAll('.tab-button, .tab-item');
 const tabContents = document.querySelectorAll('.tab-content');
 const tabHistoryBtn = document.getElementById('tabHistoryBtn');
 const historyList = document.getElementById('historyList');
@@ -124,6 +128,7 @@ function handleFileStaging(file) {
       }
 
       if (ingestDropzone) ingestDropzone.style.display = 'none';
+      if (ingestDropzoneContainer) ingestDropzoneContainer.style.display = 'none';
       if (stagedFileCard) stagedFileCard.style.display = 'block';
       if (activeDatasetCard) activeDatasetCard.style.display = 'none';
     },
@@ -144,16 +149,100 @@ if (ingestDropzone) {
     ingestDropzone.style.backgroundColor = '#eff6ff';
   });
   ingestDropzone.addEventListener('dragleave', () => {
-    ingestDropzone.style.borderColor = '#cbd5e1';
-    ingestDropzone.style.backgroundColor = '#ffffff';
+    ingestDropzone.style.borderColor = '#3b82f6';
+    ingestDropzone.style.backgroundColor = '#f8fafc';
   });
   ingestDropzone.addEventListener('drop', (e) => {
     e.preventDefault();
-    ingestDropzone.style.borderColor = '#cbd5e1';
-    ingestDropzone.style.backgroundColor = '#ffffff';
+    ingestDropzone.style.borderColor = '#3b82f6';
+    ingestDropzone.style.backgroundColor = '#f8fafc';
     if (e.dataTransfer && e.dataTransfer.files.length > 0) {
       handleFileStaging(e.dataTransfer.files[0]);
     }
+  });
+}
+
+if (btnBrowseFile) {
+  btnBrowseFile.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (ingestFileInput) ingestFileInput.click();
+  });
+}
+
+if (uploaderBar) {
+  uploaderBar.addEventListener('click', () => {
+    if (ingestFileInput) ingestFileInput.click();
+  });
+}
+
+function createSyntheticSample(isAttack) {
+  const count = 40;
+  const rows = [];
+  for (let i = 0; i < count; i++) {
+    const anomaly = isAttack ? (i % 2 === 0) : (i === 15);
+    rows.push({
+      duration: anomaly ? 0 : Math.floor(Math.random() * 5),
+      protocol_type: anomaly ? (i % 3 === 0 ? 'icmp' : 'tcp') : 'tcp',
+      service: anomaly ? (i % 3 === 0 ? 'eco_i' : 'private') : 'http',
+      flag: anomaly ? 'S0' : 'SF',
+      src_bytes: anomaly ? 0 : 200 + Math.floor(Math.random() * 800),
+      dst_bytes: anomaly ? 0 : 1000 + Math.floor(Math.random() * 4000),
+      land: 0,
+      wrong_fragment: 0,
+      urgent: 0,
+      hot: 0,
+      num_failed_logins: anomaly ? (i % 4 === 1 ? 3 : 0) : 0,
+      logged_in: anomaly ? 0 : 1,
+      num_compromised: 0,
+      root_shell: anomaly ? (i % 4 === 2 ? 1 : 0) : 0,
+      su_attempted: 0,
+      num_root: 0,
+      num_file_creations: 0,
+      num_shells: 0,
+      num_access_files: 0,
+      num_outbound_cmds: 0,
+      is_host_login: 0,
+      is_guest_login: 0,
+      count: anomaly ? 150 : 5,
+      srv_count: anomaly ? 150 : 5,
+      serror_rate: anomaly ? 1.0 : 0.0,
+      srv_serror_rate: anomaly ? 1.0 : 0.0,
+      rerror_rate: 0.0,
+      srv_rerror_rate: 0.0,
+      same_srv_rate: anomaly ? 1.0 : 1.0,
+      diff_srv_rate: 0.0,
+      srv_diff_host_rate: 0.0,
+      dst_host_count: 255,
+      dst_host_srv_count: anomaly ? 150 : 255,
+      dst_host_same_srv_rate: anomaly ? 0.58 : 1.0,
+      dst_host_diff_srv_rate: 0.0,
+      dst_host_same_src_port_rate: anomaly ? 1.0 : 0.05,
+      dst_host_srv_diff_host_rate: 0.0,
+      dst_host_serror_rate: anomaly ? 1.0 : 0.0,
+      dst_host_srv_serror_rate: anomaly ? 1.0 : 0.0,
+      dst_host_rerror_rate: 0.0,
+      dst_host_srv_rerror_rate: 0.0,
+      label: anomaly ? 1 : 0
+    });
+  }
+  return rows;
+}
+
+if (btnSamplePacket) {
+  btnSamplePacket.addEventListener('click', () => {
+    const rows = createSyntheticSample(false);
+    const csvContent = Papa.unparse(rows);
+    const file = new File([csvContent], 'sample_normal_traffic.csv', { type: 'text/csv' });
+    handleFileStaging(file);
+  });
+}
+
+if (btnSampleFlow) {
+  btnSampleFlow.addEventListener('click', () => {
+    const rows = createSyntheticSample(true);
+    const csvContent = Papa.unparse(rows);
+    const file = new File([csvContent], 'sample_attack_traffic.csv', { type: 'text/csv' });
+    handleFileStaging(file);
   });
 }
 
@@ -186,6 +275,7 @@ function resetAllData() {
 
   if (ingestFileInput) ingestFileInput.value = '';
   if (ingestDropzone) ingestDropzone.style.display = 'block';
+  if (ingestDropzoneContainer) ingestDropzoneContainer.style.display = 'block';
   if (stagedFileCard) stagedFileCard.style.display = 'none';
   if (activeDatasetCard) activeDatasetCard.style.display = 'none';
 
@@ -384,7 +474,7 @@ function profileFlowThreat(row, isAnomaly, labelVal) {
 
 // Processing Logic
 function processDataset(data, fileName) {
-  const limitVal = sampleLimit.value;
+  const limitVal = sampleLimit ? sampleLimit.value : 'all';
   let rows = (limitVal === 'all') ? data : data.slice(0, parseInt(limitVal));
   if (rows.length === 0) return;
 
@@ -891,24 +981,25 @@ function renderTableLogs(schema, rows) {
 
 // History UI
 function updateHistoryUI() {
-  tabHistoryBtn.textContent = `Ingestion History (${ingestionHistory.length})`;
-  historyEmptyNotice.style.display = 'none';
-  historyList.innerHTML = ingestionHistory.map(h => `
-    <div class="history-card">
-      <div>
-        <span class="history-id">${h.id}</span>
-        <div style="font-size: 11px; color: #94a3b8;">${h.time}</div>
+  if (tabHistoryBtn) tabHistoryBtn.innerHTML = `⏱️ Ingestion History (<span id="historyCount">${ingestionHistory.length}</span>)`;
+  const historyCount = document.getElementById('historyCount');
+  if (historyCount) historyCount.textContent = ingestionHistory.length;
+  if (historyEmptyNotice) historyEmptyNotice.style.display = 'none';
+  if (historyList) {
+    historyList.innerHTML = ingestionHistory.map(h => `
+      <div class="card" style="padding: 14px 18px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border-left: 3px solid #2563eb;">
+        <div>
+          <span class="badge badge-normal" style="font-size: 10px;">${h.id}</span>
+          <strong style="margin-left: 8px; font-size: 13px;">${h.fileName}</strong>
+          <div style="font-size: 11px; color: #64748b; margin-top: 2px;">${h.time} • Mode: ${h.schema}</div>
+        </div>
+        <div style="text-align: right;">
+          <div style="font-size: 12px; font-weight: 600; color: #0f172a;">${h.summary}</div>
+          <div style="font-size: 11px; color: #64748b;">Latency: ${h.latency} ms</div>
+        </div>
       </div>
-      <div>
-        <strong>${h.fileName}</strong>
-        <div style="font-size: 12px; color: #64748b;">${h.schema} | ${h.records.toLocaleString()} rows</div>
-      </div>
-      <div>
-        <span class="badge-normal">${h.summary}</span>
-        <div style="font-size: 11px; color: #94a3b8;">Latency: ${h.latency} ms</div>
-      </div>
-    </div>
-  `).join('');
+    `).join('');
+  }
 }
 
 // Helper: countBy

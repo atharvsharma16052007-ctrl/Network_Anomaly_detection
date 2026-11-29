@@ -67,23 +67,17 @@ For client-side zero-python environments or Vercel deployments:
 ```
 network-anomaly-detection/
 ├── streamlit_app.py               # Main Streamlit SOC Application (runs at localhost:8501)
-├── run_localhost_8501.bat         # Windows one-click local launcher
+├── run_localhost_8501.bat         # Windows one-click local launcher for localhost:8501
 ├── TRAIN_NETWORK_ANOMALY_MODEL.py # Unified end-to-end ML model training pipeline
 ├── inspect_model.py               # CLI model inspector script for VS Code
-├── NETSHIELD_MODEL_AND_DASHBOARD.html # Standalone all-in-one presentation & dashboard suite
-├── OPEN_MODEL_TRAINING_IN_VSCODE.bat # 1-click launcher to open training code in VS Code
 ├── app.js                         # Web telemetry logic (mirrors streamlit_app.py for browser execution)
-├── index.html                     # Standalone HTML5 dashboard
+├── index.html                     # Standalone HTML5 dashboard (exact mirror of localhost:8501)
 ├── style.css                      # Tailwind-styled clean light corporate theme
 ├── vercel.json                    # Vercel deployment configuration
 ├── .vercelignore                  # Vercel deployment ignore rules
 ├── requirements.txt               # Complete Python runtime dependencies
 ├── NETSHIELD_Presentation.pptx    # Official 10-slide SIH project presentation deck
 ├── SPEAKER_PREPARATION_GUIDE.md   # Comprehensive speaker prep & viva defense guide
-├── frontend/                      # Standalone web mirror bundle
-│   ├── index.html
-│   ├── app.js
-│   └── style.css
 ├── models/                        # Serialized ML models & preprocessors
 │   ├── network_anomaly_model.pkl  # Trained Random Forest classifier
 │   ├── encoders.pkl               # Protocol & service categorical encoders
