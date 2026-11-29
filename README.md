@@ -68,6 +68,10 @@ For client-side zero-python environments or Vercel deployments:
 network-anomaly-detection/
 ├── streamlit_app.py               # Main Streamlit SOC Application (runs at localhost:8501)
 ├── run_localhost_8501.bat         # Windows one-click local launcher
+├── TRAIN_NETWORK_ANOMALY_MODEL.py # Unified end-to-end ML model training pipeline
+├── inspect_model.py               # CLI model inspector script for VS Code
+├── NETSHIELD_MODEL_AND_DASHBOARD.html # Standalone all-in-one presentation & dashboard suite
+├── OPEN_MODEL_TRAINING_IN_VSCODE.bat # 1-click launcher to open training code in VS Code
 ├── app.js                         # Web telemetry logic (mirrors streamlit_app.py for browser execution)
 ├── index.html                     # Standalone HTML5 dashboard
 ├── style.css                      # Tailwind-styled clean light corporate theme
