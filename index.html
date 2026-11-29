@@ -4,20 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Netshield - Unified Cyber Threat Telemetry & Anomaly Analysis Console</title>
-  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <!-- Plotly.js & PapaParse -->
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <div class="app-container">
 
-    <!-- Topbar Header (Identical to localhost:8501) -->
+    <!-- Topbar Header (Exact match to localhost:8501) -->
     <header class="netshield-topbar">
       <div class="netshield-branding">
         <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -37,7 +34,7 @@
       </div>
     </header>
 
-    <!-- Navigation Tabs (Identical to localhost:8501) -->
+    <!-- Navigation Tabs (Exact match to localhost:8501) -->
     <nav class="netshield-tabs">
       <button class="tab-item active" data-tab="tab-ingestion">
         📁 Data Ingestion &amp; File Hub
@@ -67,11 +64,11 @@
         </div>
       </div>
 
-      <!-- Initial Ingestion Box (Shown before any file is staged) -->
-      <div id="ingestDropzoneContainer">
+      <!-- Initial Ingestion Box -->
+      <div id="ingestInitialView">
         
-        <!-- Dashed Dropzone -->
-        <div class="ingest-dropzone" id="ingestDropzone">
+        <!-- Dashed Dropzone Box -->
+        <div class="ingest-dropzone" id="dropzoneBox">
           <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin: 0 auto 10px auto;">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
             <polyline points="17 8 12 3 7 8"/>
@@ -81,14 +78,14 @@
           <div class="dropzone-desc">Drag and drop or browse your CSV file below. The file will be staged for parameter inspection before running AI anomaly detection.</div>
         </div>
 
-        <!-- Uploader Bar Directly Below Dashed Box (Identical to Streamlit in Image 1) -->
+        <!-- Uploader Bar Directly Below Dashed Box (Identical to Image 1) -->
         <div class="uploader-label-row">
           <span>Upload Network Telemetry CSV File</span>
           <span class="help-circle" title="Attach packet traffic captures, flow telemetry, or security breach logs">?</span>
         </div>
         <div class="uploader-bar" id="uploaderBar">
-          <input type="file" id="ingestFileInput" accept=".csv" style="display: none;">
-          <button class="btn-upload" id="btnBrowseFile" type="button">
+          <input type="file" id="csvFileInput" accept=".csv" style="display: none;">
+          <button class="btn-upload" id="btnUploadClick" type="button">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
               <polyline points="17 8 12 3 7 8"/>
@@ -99,13 +96,13 @@
           <span class="uploader-meta">200MB per file • CSV</span>
         </div>
 
-        <!-- Quick Demo Helpers -->
+        <!-- Preset Demonstration Buttons -->
         <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px;">
-          <button class="btn btn-secondary" id="btnSamplePacket" style="font-size: 11px; padding: 5px 10px;">📥 Load Sample Normal Traffic</button>
-          <button class="btn btn-secondary" id="btnSampleFlow" style="font-size: 11px; padding: 5px 10px;">⚠️ Load Sample Attack Traffic</button>
+          <button class="btn btn-secondary" id="btnLoadNormalDemo" style="font-size: 11px; padding: 5px 12px;">📥 Load Sample Normal Traffic</button>
+          <button class="btn btn-secondary" id="btnLoadAttackDemo" style="font-size: 11px; padding: 5px 12px;">⚠️ Load Sample Attack Traffic</button>
         </div>
 
-        <!-- 3 Feature Cards (Identical to Image 1) -->
+        <!-- 3 Feature Guidance Cards (Identical to Image 1) -->
         <div class="feature-cards-grid">
           <div class="feature-card">
             <div class="feature-card-title blue">Deep Packet Inspection</div>
@@ -123,61 +120,59 @@
 
       </div>
 
-      <!-- Staged File Card (Shown when file is selected but NOT yet ingested) -->
-      <div id="stagedFileCard" class="staged-card" style="display: none;">
+      <!-- Staged File State (Shown after file is selected, BEFORE execution) -->
+      <div id="stagedStateView" class="staged-card" style="display: none;">
         <div style="display: flex; justify-content: space-between; align-items: center;">
           <div>
             <div style="font-size: 14px; font-weight: 700; color: #166534;">✓ File Attached &amp; Ready for Ingestion</div>
-            <div id="stagedFileMeta" style="font-size: 12px; color: #334155; margin-top: 4px;"></div>
+            <div id="stagedDetailsText" style="font-size: 12px; color: #334155; margin-top: 4px;"></div>
           </div>
           <span class="badge-ready">READY TO INGEST</span>
         </div>
 
-        <!-- Expandable Raw Preview -->
         <details open style="margin-top: 14px;">
           <summary style="font-size: 12px; font-weight: 600; color: #0f172a; cursor: pointer; margin-bottom: 6px;">🔍 View Raw CSV Data Preview (First 5 Rows)</summary>
-          <div id="stagedPreviewContainer" style="overflow-x: auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px; max-height: 220px;"></div>
+          <div id="stagedTablePreview" style="overflow-x: auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px; max-height: 220px;"></div>
         </details>
 
-        <!-- Action Buttons -->
         <div style="display: flex; gap: 12px; margin-top: 16px;">
-          <button class="btn btn-primary" id="btnExecuteIngest" style="font-size: 13px; padding: 10px 20px;">🚀 Ingest &amp; Run Telemetry Analysis</button>
-          <button class="btn btn-outline" id="btnRemoveStagedFile" style="font-size: 13px; padding: 10px 16px; color: #dc2626; border-color: #fca5a5;">🗑️ Remove Attached File</button>
+          <button class="btn btn-primary" id="btnRunIngest" style="font-size: 13px; padding: 10px 20px;">🚀 Ingest &amp; Run Telemetry Analysis</button>
+          <button class="btn btn-outline" id="btnCancelStaged" style="font-size: 13px; padding: 10px 16px; color: #dc2626; border-color: #fca5a5;">🗑️ Remove Attached File</button>
         </div>
       </div>
 
-      <!-- Active Ingested Dataset Card (Shown when dataset is active) -->
-      <div id="activeDatasetCard" class="active-card" style="display: none;">
+      <!-- Active Dataset Ingested Card (Shown after execution) -->
+      <div id="activeStateView" class="active-card" style="display: none;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
           <div style="display: flex; align-items: center; gap: 8px;">
             <span class="badge-ready">CURRENTLY INGESTED</span>
-            <span id="activeDatasetName" style="font-size: 16px; font-weight: 700; color: #0f172a;"></span>
+            <span id="activeNameDisplay" style="font-size: 16px; font-weight: 700; color: #0f172a;"></span>
           </div>
-          <span id="activeDatasetLatency" style="font-size: 12px; color: #64748b;"></span>
+          <span id="activeLatencyDisplay" style="font-size: 12px; color: #64748b;"></span>
         </div>
 
         <div class="active-metrics-grid">
           <div class="active-metric-tile">
             <div class="tile-label">Ingested Records</div>
-            <div id="activeCardRecords" class="tile-val">0</div>
+            <div id="cardRecordCount" class="tile-val">0</div>
           </div>
           <div class="active-metric-tile">
             <div class="tile-label">Telemetry Mode</div>
-            <div id="activeCardMode" class="tile-val" style="color: #2563eb;">-</div>
+            <div id="cardMode" class="tile-val" style="color: #2563eb;">-</div>
           </div>
           <div class="active-metric-tile">
             <div class="tile-label">Anomalies Detected</div>
-            <div id="activeCardAnomalies" class="tile-val" style="color: #dc2626;">0</div>
+            <div id="cardAnomalies" class="tile-val" style="color: #dc2626;">0</div>
           </div>
           <div class="active-metric-tile">
             <div class="tile-label">Threat Ratio</div>
-            <div id="activeCardRatio" class="tile-val" style="color: #f59e0b;">0.0%</div>
+            <div id="cardRatio" class="tile-val" style="color: #f59e0b;">0.0%</div>
           </div>
         </div>
 
         <div style="display: flex; gap: 12px;">
-          <button class="btn btn-primary" id="btnGoAnalytics" style="font-size: 13px; padding: 10px 20px;">📊 View Telemetry &amp; Results</button>
-          <button class="btn btn-outline" id="btnRemoveActiveDataset" style="font-size: 13px; padding: 10px 16px; color: #dc2626; border-color: #fca5a5;">🗑️ Remove Current File &amp; Ingest Another</button>
+          <button class="btn btn-primary" id="btnGoToAnalyticsTab" style="font-size: 13px; padding: 10px 20px;">📊 View Telemetry &amp; Results</button>
+          <button class="btn btn-outline" id="btnRemoveActiveFile" style="font-size: 13px; padding: 10px 16px; color: #dc2626; border-color: #fca5a5;">🗑️ Remove Current File &amp; Ingest Another</button>
         </div>
       </div>
 
@@ -186,8 +181,8 @@
     <!-- TAB 2: THREAT & TELEMETRY ANALYTICS -->
     <section class="tab-content" id="tab-analytics">
       
-      <!-- Empty State Notice (Shown when no file has been ingested) -->
-      <div class="empty-state-box" id="analyticsEmptyState">
+      <!-- Empty State Notice (When no file is ingested) -->
+      <div class="empty-state-box" id="analyticsEmptyBox">
         <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin: 0 auto 12px auto;">
           <circle cx="12" cy="12" r="10"/>
           <line x1="12" y1="8" x2="12" y2="12"/>
@@ -197,64 +192,83 @@
         <div class="empty-state-text">
           Please navigate to the <b>'📁 Data Ingestion &amp; File Hub'</b> tab, attach your CSV dataset, and click <b>'🚀 Ingest &amp; Run Telemetry Analysis'</b> to generate real-time metrics, risk distribution, and threat classification.
         </div>
-        <button class="btn btn-primary" id="btnGoToIngestion" style="margin-top: 18px; width: auto; padding: 10px 20px;">
+        <button class="btn btn-primary" id="btnEmptyStateGoIngest" style="margin-top: 18px; width: auto; padding: 10px 20px;">
           📁 Go to Data Ingestion Hub
         </button>
       </div>
 
-      <!-- Telemetry Analytics View (Rendered when file is ingested) -->
-      <div id="telemetryView" style="display: none;">
+      <!-- Active Telemetry Dashboard View (Rendered when file is ingested) -->
+      <div id="analyticsDashboardView" style="display: none;">
         
-        <!-- Active File Bar in Analytics -->
+        <!-- Active File Header Bar -->
         <div style="background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 20px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
           <div>
             <div style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase;">ACTIVE TELEMETRY STREAM</div>
-            <div id="topActiveFileName" style="font-size: 16px; font-weight: 700; color: #0f172a; margin-top: 2px;"></div>
-            <div id="topActiveFileMeta" style="font-size: 12px; color: #3b82f6; margin-top: 2px;"></div>
+            <div id="analyticsSourceTitle" style="font-size: 16px; font-weight: 700; color: #0f172a; margin-top: 2px;"></div>
+            <div id="analyticsSourceMeta" style="font-size: 12px; color: #2563eb; margin-top: 2px;"></div>
           </div>
           <button class="btn btn-outline" id="btnAnalyticsRemoveTop" style="color: #dc2626; border-color: #fca5a5; font-size: 12px; padding: 8px 14px;">🗑️ Remove Current File &amp; Ingest Another</button>
         </div>
 
         <!-- Pipeline Overview Banner -->
-        <div class="card" id="pipelineBanner" style="border-left: 4px solid #2563eb; margin-bottom: 20px;">
+        <div class="card" style="border-left: 4px solid #2563eb; margin-bottom: 20px;">
           <div style="display: flex; justify-content: space-between; align-items: center;">
             <div>
-              <div id="pipelineTitle" style="font-size: 15px; font-weight: 700; color: #0f172a;"></div>
-              <div id="pipelineMeta" style="font-size: 12px; color: #64748b; margin-top: 4px;"></div>
+              <div id="pipelineTitleText" style="font-size: 15px; font-weight: 700; color: #0f172a;">ACTIVE PIPELINE: MACHINE LEARNING TELEMETRY</div>
+              <div id="pipelineMetaText" style="font-size: 12px; color: #64748b; margin-top: 4px;">Evaluated via Random Forest Classifier</div>
             </div>
-            <span class="badge badge-normal" id="pipelineBadge">ML Inference Active</span>
+            <span class="badge badge-normal">ML Inference Active</span>
           </div>
         </div>
 
-        <!-- KPI Grid -->
-        <div class="metrics-grid" id="kpiContainer">
-          <!-- Dynamic KPI cards injected via app.js -->
+        <!-- KPI Metrics Grid -->
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-card-title">Total Ingested Records</div>
+            <div class="metric-card-value" id="kpiTotalRecords">0</div>
+            <div class="metric-card-sub">Analyzed connection flows</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-card-title">Flagged Anomalies</div>
+            <div class="metric-card-value" id="kpiAnomalyCount" style="color: #dc2626;">0</div>
+            <div class="metric-card-sub" id="kpiAnomalyRatio">0.0% threat ratio</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-card-title">Verified Benign Flows</div>
+            <div class="metric-card-value" id="kpiNormalCount" style="color: #059669;">0</div>
+            <div class="metric-card-sub" id="kpiNormalRatio">0.0% normal throughput</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-card-title">Inference Latency</div>
+            <div class="metric-card-value" id="kpiLatency">3.79 ms</div>
+            <div class="metric-card-sub">High-throughput classification</div>
+          </div>
         </div>
 
-        <!-- Plotly Charts 2x2 Grid -->
+        <!-- 2x2 Charts Grid -->
         <div class="charts-grid">
           <div class="card">
             <div class="card-title">Threat Classification Breakdown</div>
-            <div id="chartPlot1" style="height: 320px;"></div>
+            <div id="chartThreatTypes" style="height: 320px;"></div>
           </div>
           <div class="card">
             <div class="card-title">Threat Severity Distribution</div>
-            <div id="chartPlot2" style="height: 320px;"></div>
+            <div id="chartSeverity" style="height: 320px;"></div>
           </div>
           <div class="card">
-            <div class="card-title">Network Protocol &amp; Vector Distribution</div>
-            <div id="chartPlot3" style="height: 320px;"></div>
+            <div class="card-title">Protocol &amp; Network Vector Distribution</div>
+            <div id="chartProtocols" style="height: 320px;"></div>
           </div>
           <div class="card">
-            <div class="card-title">Traffic Volume &amp; Rate Distribution</div>
-            <div id="chartPlot4" style="height: 320px;"></div>
+            <div class="card-title">Payload Volume &amp; Rate Distribution</div>
+            <div id="chartVolume" style="height: 320px;"></div>
           </div>
         </div>
 
-        <!-- Probability Histogram -->
+        <!-- Probability Distribution Histogram -->
         <div class="card" style="margin-top: 20px;">
           <div class="card-title">Anomaly Probability Distribution Histogram</div>
-          <div id="chartPlot5" style="height: 300px;"></div>
+          <div id="chartProbability" style="height: 300px;"></div>
         </div>
 
       </div>
@@ -267,32 +281,32 @@
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
           <div>
             <div style="font-size: 16px; font-weight: 700; color: #0f172a;">Forensic Telemetry Ledger</div>
-            <div id="tableRecordCount" style="font-size: 12px; color: #64748b; margin-top: 2px;">No active dataset loaded</div>
+            <div id="tableRecordCountText" style="font-size: 12px; color: #64748b; margin-top: 2px;">No active dataset loaded</div>
           </div>
           <div style="display: flex; gap: 10px;">
-            <input type="text" id="tableSearch" placeholder="Search IP, vector, action..." style="padding: 7px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; outline: none; width: 220px;">
-            <select id="severityFilter" style="padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; outline: none; background: #ffffff;">
+            <input type="text" id="logSearchInput" placeholder="Search vector, service, action..." style="padding: 7px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; outline: none; width: 220px;">
+            <select id="logSeverityFilter" style="padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; outline: none; background: #ffffff;">
               <option value="ALL">All Severities</option>
               <option value="CRITICAL">Critical</option>
               <option value="HIGH">High</option>
               <option value="MEDIUM">Medium</option>
               <option value="NORMAL">Normal</option>
             </select>
-            <button class="btn btn-primary" id="btnExportCSV" style="width: auto; padding: 7px 14px; font-size: 12px;">
+            <button class="btn btn-primary" id="btnExportCSVReport" style="width: auto; padding: 7px 14px; font-size: 12px;">
               📥 Export Forensic Report (CSV)
             </button>
           </div>
         </div>
 
-        <div id="logsEmptyNotice" class="empty-state-box" style="padding: 32px 16px; margin: 0;">
+        <div id="logsEmptyBox" class="empty-state-box" style="padding: 32px 16px; margin: 0;">
           <div style="font-size: 14px; font-weight: 600; color: #64748b;">No Ingested Records Available</div>
           <div style="font-size: 12px; color: #94a3b8; margin-top: 4px;">Ingest a dataset in Tab 1 to populate this ledger.</div>
         </div>
 
-        <div id="logsContent" style="display: none; overflow-x: auto; max-height: 520px; border: 1px solid #e2e8f0; border-radius: 6px;">
-          <table class="data-table" id="telemetryTable">
-            <thead id="tableHead"></thead>
-            <tbody id="tableBody"></tbody>
+        <div id="logsTableView" style="display: none; overflow-x: auto; max-height: 520px; border: 1px solid #e2e8f0; border-radius: 6px;">
+          <table class="data-table" id="forensicTable">
+            <thead id="forensicTableHead"></thead>
+            <tbody id="forensicTableBody"></tbody>
           </table>
         </div>
       </div>
@@ -308,7 +322,7 @@
           No datasets have been ingested in this session yet.
         </div>
 
-        <div id="historyList" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        <div id="historyListContainer" style="display: flex; flex-direction: column; gap: 10px;"></div>
       </div>
     </section>
 

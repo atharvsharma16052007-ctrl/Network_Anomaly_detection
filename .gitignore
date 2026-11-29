@@ -8,3 +8,4 @@ logs/
 *.pcapng
 .env
 .vscode
+*.zip
