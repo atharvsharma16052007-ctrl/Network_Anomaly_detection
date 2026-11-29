@@ -1,4 +1,5 @@
 # Ignore Python backend and heavy assets on Vercel static deployment
+app.py
 streamlit_app.py
 *.py
 requirements.txt

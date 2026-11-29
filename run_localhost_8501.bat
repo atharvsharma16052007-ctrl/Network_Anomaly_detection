@@ -7,5 +7,5 @@ echo =======================================================
 cd /d "%~dp0"
 echo Starting Streamlit server on port 8501...
 start "" http://localhost:8501
-streamlit run streamlit_app.py --server.port 8501
+streamlit run app.py --server.port 8501
 pause
